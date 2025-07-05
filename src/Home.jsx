@@ -13,7 +13,7 @@ function Home(props) {
   useEffect(() => {
     async function initialcall() {
       try {
-        const response = await axios.get("http://localhost:3000/");
+        const response = await axios.get("https://ecommerce-backend-om18.onrender.com/");
         console.log("data sent is: ");
         console.log(response.data.products);
         setdataproducts(response.data.products);

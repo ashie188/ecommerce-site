@@ -21,13 +21,13 @@ function Fullproduct(props) {
       async function fetching() {
         console.log("inside the fullproduct");
         const result = await axios.get(
-          `http://localhost:3000/products/${cleanid}`
+          `https://ecommerce-backend-om18.onrender.com/products/${cleanid}`
         );
         setselecteddata(result.data);
 
         console.log("calling category products");
         const result2 = await axios.get(
-          `http://localhost:3000/products/category/${result.data.category}`
+          `https://ecommerce-backend-om18.onrender.com/products/category/${result.data.category}`
         );
         console.log(result2.data);
         setcategoryproducts(result2.data);
@@ -46,7 +46,7 @@ function Fullproduct(props) {
     console.log("inside fullproduct on clicking add to cart id is",id);
     const user=props.user;
     if(user.length>0){
-      await axios.post("http://localhost:3000/post/cart",[user,props.id]);
+      await axios.post("https://ecommerce-backend-om18.onrender.com/post/cart",[user,props.id]);
       navigate("/cart");
     }else{
       navigate("/login");

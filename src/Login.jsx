@@ -36,7 +36,7 @@ function Login(props){
         try{
         console.log("calling post route");
         console.log(logindata);
-        const result=await axios.post("http://localhost:3000/post/register",logindata);
+        const result=await axios.post("https://ecommerce-backend-om18.onrender.com/post/register",logindata);
         console.log("result is",result.data);
         }catch(error){
             console.log("error thrown is",error);
@@ -60,7 +60,7 @@ function Login(props){
     }
     async function handleregisteredonclicked(event){
         event.preventDefault();
-        const result=await axios.post("http://localhost:3000/post/login",userinfo);
+        const result=await axios.post("https://ecommerce-backend-om18.onrender.com/post/login",userinfo);
         console.log("the result data is",result.data);
         if(result.data.length>0){
             props.setUser(result.data);

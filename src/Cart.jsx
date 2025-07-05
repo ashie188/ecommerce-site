@@ -13,10 +13,10 @@ function Cart(props){
     useEffect(()=>{
         async function fetching(){
             console.log("inside useeffect of cart.jsx fetching data");
-            const result=await axios.post("http://localhost:3000/get/cart",user);
+            const result=await axios.post("https://ecommerce-backend-om18.onrender.com/get/cart",user);
             console.log(result.data);
             result.data.map(async(item)=>{
-                const result= await axios.get(`http://localhost:3000/products/${item}`);
+                const result= await axios.get(`https://ecommerce-backend-om18.onrender.com/products/${item}`);
                 if (typeof result.data === "string"){
                     navigate("/login");
                 }else{
