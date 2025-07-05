@@ -1,0 +1,57 @@
+.fullproduct{
+    display:flex;
+    gap:10px;
+    width:80%;
+    margin:30px;
+    padding:20px;
+    margin-left: 150px;
+    
+    background-color: rgb(205, 239, 243);
+}
+
+.fullproductimg{
+    border: 1px solid black;
+    text-align: center;
+    padding:10px;
+}
+
+.fullproductdescription{
+    margin-left:20px;
+    margin:20px;
+}
+.productdescription{
+    margin:35px;
+    margin-left: 10px;
+}
+.rating{ 
+    background-color: rgb(219, 240, 240);
+    margin:20px;
+}
+.ratinginnerdiv{
+    display: flex;
+    gap:15px;
+}
+
+.button{
+    width:100px;
+    height:50px;
+    margin:35px;
+    margin-left: 10px;
+    background-color: rgb(89, 171, 248);
+    border-radius: 15px;
+}
+
+.ratingbutton{
+    text-align: center;
+     width:70px;
+    height:32px;
+    margin:5px;
+    background-color: rgb(133, 223, 179);
+    border-radius: 15px;
+    border: 1px solid black;
+}
+
+.fullproductheader{
+    text-align: center;
+    font-family:'Lora', serif ;
+}

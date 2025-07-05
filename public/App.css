@@ -1,0 +1,80 @@
+.myheader{
+  width:100%;
+  height: 100px;
+  background-image:url("./headerback4.png");
+}
+.headername{
+  font-family:'Lora', serif ;
+}
+
+.myheaderbutton{
+  width:80px;
+  height:40px;
+  background-color: rgb(18, 122, 220);
+  
+  border-radius: 20px;
+  margin-top: 10px;
+}
+
+.myinnerheader{
+  display:flex;
+  gap:1000px;
+}
+.myfooter{
+  width:100%;
+  height:200px;
+  border:1px solid black;
+  background-image: url("./headerback4.png");
+}
+
+.wrapping{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+}
+
+.innerdiv{
+  color: black;
+  display: flex;
+  gap:20px;
+  justify-content: center;
+}
+.footername{
+  text-align: center;
+  font-family:'Lora', serif ;
+  color:"black";
+  font-weight: 200;
+  margin-top:50px;
+}
+
+.title{
+  
+  text-align: center;
+  font-family:'Lora', serif ;
+  width:85%;
+  height:600px;
+  margin: 20px;
+  margin-left:110px;
+  background-image: url("./heightremoved.png");
+}
+
+.titlebottompara{
+  text-align: center;
+  font-family:'Lora', serif ;
+  color: blue;
+}
+
+.titleimg{
+  width: 100%;
+  display: flex;
+  gap:50px;
+  justify-content: center;
+}
+
+.titleinnerimg{
+  width:320px;
+  height:300px;
+  margin:40px;
+  border: 1px solid black;
+  border-radius: 50%;
+}
