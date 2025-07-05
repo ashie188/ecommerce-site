@@ -3,6 +3,9 @@ import bodyParser from "body-parser";
 import cors from "cors";
 import axios from "axios";
 import pg from "pg";
+import dotenv from "dotenv";
+dotenv.config();
+
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -11,14 +14,22 @@ app.use(cors());
 app.use(express.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-const db=new pg.Client({
+const db = new pg.Client({
+  connectionString: process.env.DATABASE_URL,
+  ssl: {
+    rejectUnauthorized: false,
+  },
+});
+
+
+/*const db=new pg.Client({
   user:"postgres",
   host:"localhost",
   database:"E-Commerce",
   password:"Ashie@100",
   port:5432
 });
-db.connect();
+db.connect();*/
 
 app.get("/", async (req, res) => {
   app.use(express.json());
