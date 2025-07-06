@@ -21,8 +21,41 @@ const db = new pg.Client({
   },
 });
 db.connect()
-  .then(() => console.log(" Connected to PostgreSQL"))
+  .then(() => {
+    console.log(" Connected to PostgreSQL");
+    createTables(); 
+  })
   .catch(err => console.error(" PostgreSQL connection error:", err));
+
+
+  const createTables = async () => {
+  try {
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS userinfo (
+        id SERIAL PRIMARY KEY NOT NULL,
+        firstname VARCHAR(100),
+        lastname VARCHAR(100),
+        email VARCHAR(100) NOT NULL UNIQUE,
+        password VARCHAR(100) NOT NULL,
+        address VARCHAR(500)
+      );
+    `);
+
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS user_cart (
+        id SERIAL PRIMARY KEY,
+        email VARCHAR(100),
+        product_id INT,
+        quantity INT
+      );
+    `);
+
+    console.log("✅ Tables created successfully");
+  } catch (error) {
+    console.error("❌ Error creating tables:", error.message);
+  }
+};
+
 
 
 /*const db=new pg.Client({
