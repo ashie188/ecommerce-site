@@ -20,6 +20,9 @@ const db = new pg.Client({
     rejectUnauthorized: false,
   },
 });
+db.connect()
+  .then(() => console.log(" Connected to PostgreSQL"))
+  .catch(err => console.error(" PostgreSQL connection error:", err));
 
 
 /*const db=new pg.Client({
