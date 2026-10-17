@@ -9,31 +9,40 @@ import Fullproduct from "./Fullproduct";
 
 function Home(props) {
   const [dataproducts, setdataproducts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function initialcall() {
       try {
-        const response = await axios.get("https://ecommerce-backend-om18.onrender.com/");
-        console.log("data sent is: ");
-        console.log(response.data.products);
+        const response = await axios.get("http://localhost:3000/");
         setdataproducts(response.data.products);
       } catch (error) {
         console.error("Error fetching products:", error);
+      } finally {
+        setLoading(false);
       }
     }
+
     initialcall();
   }, []);
 
   return (
     <div className="max-w-screen-xl mx-auto px-4">
-      <Header user={props.user}/>
+      <Header user={props.user} />
       <Title />
-      <p className="titlebottompara">Click the Product for better description</p>
-      <div className="wrapping">
-        {dataproducts.map((item, index) => {
-          return (
+      <p className="titlebottompara">
+        Click the Product for better description
+      </p>
+      {loading ? (
+        <div className="product-loader-container">
+          <div className="product-loader"></div>
+          <p>Loading products...</p>
+        </div>
+      ) : (
+        <div className="wrapping">
+          {dataproducts.map((item) => (
             <Product
-              key={index}
+              key={item.id}
               id={item.id}
               thumbnail={item.thumbnail}
               title={item.title}
@@ -42,9 +51,9 @@ function Home(props) {
               rating={item.rating}
               user={props.user}
             />
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
       <Footer />
     </div>
   );

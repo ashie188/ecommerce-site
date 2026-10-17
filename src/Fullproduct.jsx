@@ -8,56 +8,66 @@ import { useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+
 function Fullproduct(props) {
   const { id } = useParams();
   const cleanid = id.toString().replace(/^:/, "");
 
   const [selecteddata, setselecteddata] = useState({});
   const [categoryproducts, setcategoryproducts] = useState([]);
-  const navigate=useNavigate();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    try {
-      async function fetching() {
-        console.log("inside the fullproduct");
-        const result = await axios.get(
-          `https://ecommerce-backend-om18.onrender.com/products/${cleanid}`
-        );
+    async function fetching() {
+      try {
+        console.log("Fetching product ID:", id);
+
+        const result = await axios.get(`http://localhost:3000/products/${id}`);
+
         setselecteddata(result.data);
 
-        console.log("calling category products");
+        console.log("Product fetched:", result.data);
+        console.log("Fetching similar products...");
+
         const result2 = await axios.get(
-          `https://ecommerce-backend-om18.onrender.com/products/category/${result.data.category}`
+          `http://localhost:3000/products/category/${encodeURIComponent(
+            result.data.category,
+          )}`,
         );
-        console.log(result2.data);
+
+        console.log("Similar products:", result2.data);
         setcategoryproducts(result2.data);
+      } catch (error) {
+        console.error(
+          "Error fetching product details:",
+          error.response?.status,
+          error.response?.data || error.message,
+        );
       }
-      fetching();
-    } catch (error) {
-      console.log("Error while fetching the data", error);
     }
-  }, []);
+
+    fetching();
+  }, [id]);
 
   if (!selecteddata || !selecteddata.images) {
     return <p>Loading...</p>; // loading screen
   }
 
-  async function handlecartclick(id){
-    console.log("inside fullproduct on clicking add to cart id is",id);
-    const user=props.user;
-    if(user.length>0){
-      await axios.post("https://ecommerce-backend-om18.onrender.com/post/cart",[user,props.id]);
+  async function handlecartclick(id) {
+    console.log("inside fullproduct on clicking add to cart id is", id);
+    const user = props.user;
+    if (user.length > 0) {
+      await axios.post("http://localhost:3000/post/cart", [user, props.id]);
       navigate("/cart");
-    }else{
+    } else {
       navigate("/login");
     }
   }
 
   return (
     <div className="max-w-screen-xl mx-auto px-4">
-      <Header user={props.user}/>
+      <Header user={props.user} />
       <div className=" .container fullproduct">
-
         <div className="fullproductimg">
           <img
             src={selecteddata.images[0]}
@@ -65,16 +75,24 @@ function Fullproduct(props) {
             width="400px"
             height="500px"
           />
-          <button onClick={handlecartclick} className="button">Add to CART</button>
+          <button onClick={handlecartclick} className="button">
+            Add to CART
+          </button>
         </div>
-
 
         <div className="fullproductdescription">
           <h5>{selecteddata.brand}</h5>
           <h4>{selecteddata.title}</h4>
           <h4>Discount:{selecteddata.discountPercentage}%</h4>
           <h5>PRICE:{selecteddata.price}</h5>
-          <button onClick={()=>{return(handlecartclick(selecteddata.id));}} className="button">Add to CART</button>
+          <button
+            onClick={() => {
+              return handlecartclick(selecteddata.id);
+            }}
+            className="button"
+          >
+            Add to CART
+          </button>
           <br />
           <button className="ratingbutton">{selecteddata.rating}⭐</button>
 
@@ -103,23 +121,22 @@ function Fullproduct(props) {
             );
           })}
         </div>
-
       </div>
       <h1 className="fullproductheader">CHECK OUT THE SIMILAR PRODUCTS</h1>
       <div className="wrapping">
-      {categoryproducts.map((item, index) => {
-        return (
-          <Product
-            key={index}
-            id={item.id}
-            thumbnail={item.thumbnail}
-            title={item.title}
-            description={item.description}
-            price={item.price}
-            rating={item.rating}
-          />
-        );
-      })}
+        {categoryproducts.map((item, index) => {
+          return (
+            <Product
+              key={index}
+              id={item.id}
+              thumbnail={item.thumbnail}
+              title={item.title}
+              description={item.description}
+              price={item.price}
+              rating={item.rating}
+            />
+          );
+        })}
       </div>
       <Footer />
     </div>

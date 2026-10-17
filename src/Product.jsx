@@ -14,7 +14,7 @@ function Product(props) {
     const user=props.user;
     console.log(user);
     if(user.length>0){
-      const result=await axios.post("https://ecommerce-backend-om18.onrender.com/post/cart",[user,props.id]);
+      const result=await axios.post("http://localhost:3000/post/cart",[user,props.id]);
       console.log(result.data);
       navigate("/cart");
     }else{
