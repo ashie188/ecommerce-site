@@ -4,6 +4,8 @@ import Rating from "./Rating";
 import Product from "./Product";
 import Footer from "./Footer";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 import { useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -20,9 +22,11 @@ function Fullproduct(props) {
   useEffect(() => {
     async function fetching() {
       try {
-        console.log("Fetching product ID:", id);
+        console.log("Fetching product ID:", cleanid);
 
-        const result = await axios.get(`http://localhost:3000/products/${id}`);
+        const result = await axios.get(
+          `${API_URL}/products/${cleanid}`
+        );
 
         setselecteddata(result.data);
 
@@ -30,24 +34,29 @@ function Fullproduct(props) {
         console.log("Fetching similar products...");
 
         const result2 = await axios.get(
-          `http://localhost:3000/products/category/${encodeURIComponent(
-            result.data.category,
-          )}`,
+          `${API_URL}/products/category/${encodeURIComponent(
+            result.data.category
+          )}`
         );
 
         console.log("Similar products:", result2.data);
+
         setcategoryproducts(result2.data);
+
       } catch (error) {
         console.error(
           "Error fetching product details:",
           error.response?.status,
-          error.response?.data || error.message,
+          error.response?.data || error.message
         );
       }
     }
 
-    fetching();
-  }, [id]);
+    if (cleanid) {
+      fetching();
+    }
+
+  }, [cleanid]);
 
   if (!selecteddata || !selecteddata.images) {
     return <p>Loading...</p>; // loading screen
@@ -55,9 +64,11 @@ function Fullproduct(props) {
 
   async function handlecartclick(id) {
     console.log("inside fullproduct on clicking add to cart id is", id);
+
     const user = props.user;
-    if (user.length > 0) {
-      await axios.post("http://localhost:3000/post/cart", [user, props.id]);
+
+    if (user && user.length > 0) {
+      await axios.post(`${API_URL}/post/cart`, [user, id]);
       navigate("/cart");
     } else {
       navigate("/login");
@@ -109,7 +120,7 @@ function Fullproduct(props) {
           </div>
 
           <h1>Rating & Reviews</h1>
-          {selecteddata.reviews.map((item, index) => {
+          {(selecteddata.reviews || []).map((item, index) => {
             return (
               <Rating
                 key={index}

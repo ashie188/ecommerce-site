@@ -2,6 +2,7 @@ import express from "express";
 import bodyParser from "body-parser";
 import cors from "cors";
 import axios from "axios";
+import bcrypt from "bcrypt";
 import pg from "pg";
 import dotenv from "dotenv";
 dotenv.config();
@@ -12,20 +13,6 @@ const port = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 app.use(bodyParser.urlencoded({ extended: true }));
-
-/*const db = new pg.Client({
-  connectionString: process.env.DATABASE_URL,
-  ssl: {
-    rejectUnauthorized: false,
-  },
-});
-db.connect()
-  .then(() => {
-    console.log(" Connected to PostgreSQL");
-    createTables(); 
-  })
-  .catch(err => console.error(" PostgreSQL connection error:", err));
-*/
 
 const createTables = async () => {
   try {
@@ -56,11 +43,10 @@ const createTables = async () => {
 };
 
 const db = new pg.Client({
-  host: process.env.PGHOST,
-  port: Number(process.env.PGPORT),
-  database: process.env.PGDATABASE,
-  user: process.env.PGUSER,
-  password: process.env.PGPASSWORD,
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.DB_SSL === "true"
+    ? { rejectUnauthorized: false }
+    : false
 });
 
 app.get("/", async (req, res) => {
@@ -79,12 +65,28 @@ app.get("/", async (req, res) => {
 
 app.get("/products/:id", async (req, res) => {
   try {
-    console.log("inside get of the /product/id");
-    const id = req.params.id;
-    const response = await axios.get(`https://dummyjson.com/products/${id}`);
-    res.json(response.data);
+    console.log("inside /products/:id");
+
+    const { id } = req.params;
+
+    if (!id || isNaN(Number(id)) || Number(id) <= 0) {
+      return res.status(400).json({
+        message: "Invalid product ID"
+      });
+    }
+
+    const response = await axios.get(
+      `https://dummyjson.com/products/${id}`
+    );
+
+    return res.status(200).json(response.data);
+
   } catch (error) {
-    res.json(error);
+    console.log("Product fetching error:", error.message);
+
+    return res.status(error.response?.status || 500).json({
+      message: "Failed to fetch product"
+    });
   }
 });
 
@@ -103,32 +105,110 @@ app.get("/products/category/:type", async (req, res) => {
 
 app.post("/post/register", async (req, res) => {
   try {
-    console.log("inside /post /register route");
-    await db.query(
-      "INSERT INTO userinfo (firstname,lastname,email,password) VALUES($1,$2,$3,$4)",
-      [req.body.fname, req.body.lname, req.body.email, req.body.password],
+    console.log("inside /post/register route");
+
+    const { fname, lname, email, password } = req.body;
+
+    // Basic validation
+    if (!fname || !lname || !email || !password) {
+      return res.status(400).json({
+        message: "All fields are required"
+      });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+
+    // Check if email already exists
+    const existingUser = await db.query(
+      "SELECT id FROM userinfo WHERE email=$1",
+      [cleanEmail]
     );
-    res.json("updated user profile kindly login");
+
+    if (existingUser.rows.length > 0) {
+      return res.status(409).json({
+        message: "Email already registered. Please login."
+      });
+    }
+
+    // Hash password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Insert user into PostgreSQL
+    await db.query(
+      `INSERT INTO userinfo (firstname, lastname, email, password)
+       VALUES ($1, $2, $3, $4)`,
+      [fname.trim(), lname.trim(), cleanEmail, hashedPassword]
+    );
+
+    return res.status(201).json({
+      message: "Registration successful. Kindly login."
+    });
+
   } catch (error) {
-    console.log("printing error", error);
-    res.json(error);
+    console.log("Registration error:", error);
+
+    if (error.code === "23505") {
+      return res.status(409).json({
+        message: "Email already registered"
+      });
+    }
+
+    return res.status(500).json({
+      message: "Something went wrong during registration"
+    });
   }
 });
 
+
 app.post("/post/login", async (req, res) => {
   try {
-    console.log("inside /post /login route");
-    const email = req.body.email;
-    const password = req.body.password;
-    const response = await db.query(
-      `SELECT * FROM userinfo WHERE email=$1 AND password=$2`,
-      [email, password],
-    );
-    console.log("the response is", response.rows);
+    console.log("inside /post/login route");
 
-    res.json(response.rows);
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        message: "Email and password are required"
+      });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+
+    // Find user using email
+    const response = await db.query(
+      "SELECT * FROM userinfo WHERE email=$1",
+      [cleanEmail]
+    );
+
+    if (response.rows.length === 0) {
+      return res.json([]);
+    }
+
+    const user = response.rows[0];
+
+    // Compare entered password with stored hash
+    const passwordMatch = await bcrypt.compare(
+      password,
+      user.password
+    );
+
+    if (!passwordMatch) {
+      return res.json([]);
+    }
+
+    // Remove password before sending user details
+    const { password: userPassword, ...userData } = user;
+
+    console.log("User logged in successfully");
+
+    return res.json([userData]);
+
   } catch (error) {
-    res.json(error);
+    console.log("Login error:", error);
+
+    return res.status(500).json({
+      message: "Something went wrong during login"
+    });
   }
 });
 
@@ -151,20 +231,30 @@ app.post("/post/cart", async (req, res) => {
 app.post("/get/cart", async (req, res) => {
   try {
     console.log("inside /get/cart");
-    console.log(req.body);
-    if (req.body.length > 0) {
-      const response = await db.query(
-        "SELECT product_id FROM user_cart WHERE email=$1",
-        [req.body[0].email],
-      );
-      const cartItems = response.rows;
-      const productIds = cartItems.map((item) => item.product_id);
-      res.json(productIds);
-    } else {
-      res.json("make the user login");
+
+    const user = req.body;
+
+    if (!user || user.length === 0 || !user[0].email) {
+      return res.status(401).json({
+        message: "Please login first"
+      });
     }
+
+    const response = await db.query(
+      "SELECT product_id FROM user_cart WHERE email=$1",
+      [user[0].email]
+    );
+
+    const productIds = response.rows.map((item) => item.product_id);
+
+    return res.status(200).json(productIds);
+
   } catch (error) {
-    console.log(error);
+    console.log("Cart fetching error:", error.message);
+
+    return res.status(500).json({
+      message: "Failed to fetch cart"
+    });
   }
 });
 

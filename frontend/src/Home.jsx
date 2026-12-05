@@ -4,8 +4,9 @@ import Title from "./Title";
 import Footer from "./Footer";
 import Product from "./Product";
 import axios from "axios";
-
 import Fullproduct from "./Fullproduct";
+
+const API_URL = import.meta.env.VITE_API_URL;
 
 function Home(props) {
   const [dataproducts, setdataproducts] = useState([]);
@@ -14,7 +15,7 @@ function Home(props) {
   useEffect(() => {
     async function initialcall() {
       try {
-        const response = await axios.get("http://localhost:3000/");
+        const response = await axios.get(`${API_URL}/`);
         setdataproducts(response.data.products);
       } catch (error) {
         console.error("Error fetching products:", error);
