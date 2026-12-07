@@ -14,34 +14,6 @@ app.use(cors());
 app.use(express.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-const createTables = async () => {
-  try {
-    await db.query(`
-      CREATE TABLE IF NOT EXISTS userinfo (
-        id SERIAL PRIMARY KEY NOT NULL,
-        firstname VARCHAR(100),
-        lastname VARCHAR(100),
-        email VARCHAR(100) NOT NULL UNIQUE,
-        password VARCHAR(100) NOT NULL,
-        address VARCHAR(500)
-      );
-    `);
-
-    await db.query(`
-      CREATE TABLE IF NOT EXISTS user_cart (
-        id SERIAL PRIMARY KEY,
-        email VARCHAR(100),
-        product_id INT,
-        quantity INT
-      );
-    `);
-
-    console.log("✅ Tables created successfully");
-  } catch (error) {
-    console.error("❌ Error creating tables:", error.message);
-  }
-};
-
 const db = new pg.Client({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DB_SSL === "true"
@@ -263,8 +235,6 @@ async function startServer() {
     await db.connect();
     console.log("Connected to local PostgreSQL");
 
-    await createTables();
-
     app.listen(port, () => {
       console.log(`Backend running at http://localhost:${port}`);
     });
@@ -276,3 +246,6 @@ async function startServer() {
 
 startServer();
 //https://dummyjson.com/products/5
+
+
+
