@@ -11,4 +11,4 @@ frontend/dist/
 **/.terraform/
 *.tfstate
 *.tfstate.*
-*.tfplan
+*.tfplan  
