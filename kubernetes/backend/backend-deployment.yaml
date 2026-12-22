@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+  namespace: e-commerce-site-ns
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      name: e-commerce-backend-pod
+  template:
+    metadata:
+      name: e-commerce-backend-pod
+      label:
+        name: e-commerce-backend-pod
+    spec:
+      container:
+        container_name: e-commerce-backend-container
+        image: ashie188/ecommerce-backend
+        port:3000
+      

@@ -28,6 +28,20 @@ module "eks" {
     "${var.jenkins_ip}/32"
   ]
 
+  cluster_addons = {
+    vpc-cni = {
+      most_recent = true
+    }
+
+    kube-proxy = {
+      most_recent = true
+    }
+
+    coredns = {
+      most_recent = true
+    }
+  }
+
   enable_cluster_creator_admin_permissions = true
 
   eks_managed_node_groups = {
@@ -38,4 +52,5 @@ module "eks" {
       desired_size   = 1
     }
   }
+
 }
