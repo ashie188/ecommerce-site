@@ -28,7 +28,7 @@ module "eks" {
     "${var.jenkins_ip}/32"
   ]
 
-  cluster_addons = {
+  addons = {
     vpc-cni = {
       most_recent = true
     }
