@@ -1,14 +1,12 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: e-commerce-backend-service
-  namespace: e-commerce-site-ns
-
+  name: backend-service
+  namespace: ecommerce
 spec:
-  type: Cluster-ip
+  type: ClusterIP
   selector:
-    name: e-commerce-backend-pod
-  
+    app: backend
   ports:
-    port: 3000
-    target-port: 3000
+    - port: 5000
+      targetPort: 5000

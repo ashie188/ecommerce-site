@@ -6,7 +6,7 @@ import Product from "./Product";
 import axios from "axios";
 import Fullproduct from "./Fullproduct";
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL || "/api";
 
 function Home(props) {
   const [dataproducts, setdataproducts] = useState([]);

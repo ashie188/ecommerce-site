@@ -4,7 +4,7 @@ import Rating from "./Rating";
 import Product from "./Product";
 import Footer from "./Footer";
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL || "/api";
 
 import { useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
